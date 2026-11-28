@@ -33,7 +33,7 @@ static const command_t commands[] = {
 void print_help(void)
 {
 	printf("Usage:\n");
-	printf("  volumectl command [argument]\n\n");
+	printf("  " PROG_NAME " command [argument]\n\n");
 
 	printf("Commands:\n");
 	for (size_t i = 0; i < LENGTH(commands); i++) {
@@ -66,7 +66,7 @@ int main(int argc, char **argv)
 	}
 
 	if (cmd == NULL) {
-		eprintf("%s: unknown command provided: %s\n", argv[0], argv[1]);
+		eprintf("unknown command provided: %s\n", argv[1]);
 		return EXIT_FAILURE;
 	}
 
@@ -78,12 +78,12 @@ int main(int argc, char **argv)
 	int required_args = 2 + (int)cmd->needs_arg;
 
 	if (argc > required_args) {
-		eprintf("%s: too many arguments provided\n", argv[0]);
+		eprintf("too many arguments provided\n");
 		return EXIT_FAILURE;
 	}
 
 	if (argc < required_args) {
-		eprintf("%s: missing argument\n", argv[0]);
+		eprintf("missing argument\n");
 		return EXIT_FAILURE;
 	}
 
@@ -94,12 +94,12 @@ int main(int argc, char **argv)
 
 	double vol = 0.0;
 	if (!parse_percent(argv[2], &vol)) {
-		eprintf("%s: invalid argument: %s\n", argv[0], argv[2]);
+		eprintf("invalid argument: %s\n", argv[2]);
 		return EXIT_FAILURE;
 	}
 
 	if (vol < 0 || vol > 1 || isnan(vol)) {
-		eprintf("%s: argument must be within the range of 0 to 100: %s\n", argv[0], argv[2]);
+		eprintf("argument must be within the range of 0 to 100: %s\n", argv[2]);
 		return EXIT_FAILURE;
 	}
 

@@ -1,11 +1,10 @@
 #ifndef VOLUMECTL_COMMON_H
 #define VOLUMECTL_COMMON_H
 
-#include <stdio.h>
+#include <stdio.h> // IWYU pragma: keep
 
-#define eprintf(...) fprintf(stderr, __VA_ARGS__)
-#define eputs(s) fputs(s, stderr)
-
+#define PROG_NAME "volumectl"
+#define eprintf(...) fprintf(stderr, PROG_NAME ": " __VA_ARGS__)
 #define LENGTH(A) (sizeof(A) / sizeof(A[0]))
 
 typedef enum {

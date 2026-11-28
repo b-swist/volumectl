@@ -20,6 +20,8 @@
 #define AUDIO_SINK_CLASS "Audio/Sink"
 #define GLOBAL_SUBJECT UINT32_C(0)
 
+#define PW_ERR(...) eprintf("pipewire: " __VA_ARGS__)
+
 struct sink_entry {
 	struct spa_list link;
 	uint32_t id;
@@ -62,7 +64,7 @@ static int on_metadata_property(void *data, uint32_t subject, const char *key, c
 	char name[256];
 
 	if (spa_json_str_object_find(value, strlen(value), "name", name, sizeof(name)) < 0) {
-		eprintf("could not decode sink name\n");
+		PW_ERR("could not decode sink name\n");
 		return 0;
 	}
 
@@ -205,7 +207,7 @@ static void on_core_done(void *data, uint32_t id, int seq)
 	}
 
 	if (app->default_sink_name == NULL) {
-		eprintf("no default sink found\n");
+		PW_ERR("no default sink found\n");
 		pw_main_loop_quit(app->loop);
 		return;
 	}
@@ -223,7 +225,7 @@ static void on_core_done(void *data, uint32_t id, int seq)
 		return;
 	}
 
-	eprintf("default sink not found\n");
+	PW_ERR("default sink not found\n");
 	pw_main_loop_quit(app->loop);
 }
 
@@ -232,7 +234,7 @@ const struct pw_core_events core_events = {
     .done = on_core_done,
 };
 
-static struct app_data *app_init()
+static struct app_data *app_init(void)
 {
 	pw_init(NULL, NULL);
 
@@ -248,7 +250,7 @@ static struct app_data *app_init()
 	app->core = pw_context_connect(app->ctx, NULL, 0);
 
 	if (app->core == NULL) {
-		eprintf("failed to connect to the server\n");
+		PW_ERR("failed to connect to the server\n");
 		return NULL;
 	}
 

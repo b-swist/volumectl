@@ -4,13 +4,15 @@
 
 #include "common.h"
 
+#define PA_ERR(...) eprintf("pulseaudio: " __VA_ARGS__)
+
 static pa_mainloop *ml = NULL;
 static action_t action = ACTION_NONE;
 
 static void get_volume_cb(pa_context *ctx, const pa_sink_info *info, int is_last, void *data)
 {
 	if (is_last < 0) {
-		eputs("failed to get sink info\n");
+		PA_ERR("failed to get sink info\n");
 		pa_mainloop_quit(ml, 1);
 		return;
 	}
@@ -33,7 +35,7 @@ static void get_volume_cb(pa_context *ctx, const pa_sink_info *info, int is_last
 static void context_success_cb(pa_context *ctx, int success, void *data)
 {
 	if (!success) {
-		eputs("failed to change sink state\n");
+		PA_ERR("failed to change sink state\n");
 		pa_mainloop_quit(ml, 1);
 		return;
 	}
@@ -46,7 +48,7 @@ static void set_volume_cb(pa_context *ctx, const pa_sink_info *info, int is_last
 	double *passed = data;
 
 	if (is_last < 0) {
-		eputs("failed to get sink info\n");
+		PA_ERR("failed to get sink info\n");
 		pa_mainloop_quit(ml, 1);
 		return;
 	}
@@ -62,7 +64,7 @@ static void set_volume_cb(pa_context *ctx, const pa_sink_info *info, int is_last
 	pa_operation *op = pa_context_set_sink_volume_by_name(ctx, info->name, &cv, context_success_cb, NULL);
 
 	if (op == NULL) {
-		eputs("failed to change sink state\n");
+		PA_ERR("failed to change sink state\n");
 		pa_mainloop_quit(ml, 1);
 		return;
 	}
@@ -75,7 +77,7 @@ static void change_volume_cb(pa_context *ctx, const pa_sink_info *info, int is_l
 	double *step = data;
 
 	if (is_last < 0) {
-		eputs("failed to get sink info\n");
+		PA_ERR("failed to get sink info\n");
 		pa_mainloop_quit(ml, 1);
 		return;
 	}
@@ -95,7 +97,7 @@ static void change_volume_cb(pa_context *ctx, const pa_sink_info *info, int is_l
 	pa_operation *op = pa_context_set_sink_volume_by_name(ctx, info->name, &cv, context_success_cb, NULL);
 
 	if (op == NULL) {
-		eputs("failed to change sink state\n");
+		PA_ERR("failed to change sink state\n");
 		pa_mainloop_quit(ml, 1);
 		return;
 	}
@@ -106,7 +108,7 @@ static void change_volume_cb(pa_context *ctx, const pa_sink_info *info, int is_l
 static void mute_cb(pa_context *ctx, const pa_sink_info *info, int is_last, void *data)
 {
 	if (is_last < 0) {
-		eputs("failed to get sink info\n");
+		PA_ERR("failed to get sink info\n");
 		pa_mainloop_quit(ml, 1);
 		return;
 	}
@@ -125,7 +127,7 @@ static void mute_cb(pa_context *ctx, const pa_sink_info *info, int is_last, void
 	pa_operation *op = pa_context_set_sink_mute_by_name(ctx, info->name, should_mute, context_success_cb, NULL);
 
 	if (op == NULL) {
-		eputs("failed to change sink state\n");
+		PA_ERR("failed to change sink state\n");
 		pa_mainloop_quit(ml, 1);
 		return;
 	}
@@ -138,13 +140,13 @@ static void server_info_cb(pa_context *ctx, const pa_server_info *info, void *da
 	pa_sink_info_cb_t callback = NULL;
 
 	if (info == NULL) {
-		eputs("failed to get server info\n");
+		PA_ERR("failed to get server info\n");
 		pa_mainloop_quit(ml, 1);
 		return;
 	}
 
 	if (info->default_sink_name == NULL) {
-		eputs("failed to get default sink name\n");
+		PA_ERR("failed to get default sink name\n");
 		pa_mainloop_quit(ml, 1);
 		return;
 	}
@@ -166,7 +168,7 @@ static void server_info_cb(pa_context *ctx, const pa_server_info *info, void *da
 		callback = mute_cb;
 		break;
 	default:
-		eputs("unsupported action");
+		PA_ERR("unsupported action");
 		pa_mainloop_quit(ml, 1);
 		break;
 	}
@@ -174,7 +176,7 @@ static void server_info_cb(pa_context *ctx, const pa_server_info *info, void *da
 	pa_operation *op = pa_context_get_sink_info_by_name(ctx, info->default_sink_name, callback, data);
 
 	if (op == NULL) {
-		eputs("failed to request sink info\n");
+		PA_ERR("failed to request sink info\n");
 		pa_mainloop_quit(ml, 1);
 		return;
 	}
@@ -189,7 +191,7 @@ static void context_state_cb(pa_context *ctx, void *data)
 		pa_operation *op = pa_context_get_server_info(ctx, server_info_cb, data);
 
 		if (op == NULL) {
-			eputs("failed to request server info\n");
+			PA_ERR("failed to request server info\n");
 			pa_mainloop_quit(ml, 1);
 			break;
 		}
@@ -198,7 +200,7 @@ static void context_state_cb(pa_context *ctx, void *data)
 	}
 
 	case PA_CONTEXT_FAILED:
-		eputs("failed to connect to the server\n");
+		PA_ERR("failed to connect to the server\n");
 		pa_mainloop_quit(ml, 1);
 		break;
 
@@ -220,25 +222,25 @@ int pulseaudio_handle_action(action_t a, void *data)
 	pa_context *ctx = NULL;
 
 	if (ml == NULL) {
-		eputs("failed to create main loop\n");
+		PA_ERR("failed to create main loop\n");
 		goto quit;
 	}
 
 	ctx = pa_context_new(pa_mainloop_get_api(ml), "volumectl");
 	if (ctx == NULL) {
-		eputs("failed to get context\n");
+		PA_ERR("failed to get context\n");
 		goto quit;
 	}
 
 	pa_context_set_state_callback(ctx, context_state_cb, data);
 
 	if (pa_context_connect(ctx, NULL, PA_CONTEXT_NOAUTOSPAWN, NULL) < 0) {
-		eputs("failed to connect to the server\n");
+		PA_ERR("failed to connect to the server\n");
 		goto quit;
 	}
 
 	if (pa_mainloop_run(ml, &ret) < 0) {
-		eputs("failed to run main loop\n");
+		PA_ERR("failed to run main loop\n");
 		ret = EXIT_FAILURE;
 	}
 
