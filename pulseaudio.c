@@ -118,7 +118,7 @@ static void mute_cb(pa_context *ctx, const pa_sink_info *info, int is_last, void
 	int should_mute = 1;
 	if (action == ACTION_UNMUTE) {
 		should_mute = 0;
-	} else if (action == ACTION_MUTE_TOGGLE) {
+	} else if (action == ACTION_TOGGLE) {
 		should_mute = !info->mute;
 	}
 
@@ -162,7 +162,7 @@ static void server_info_cb(pa_context *ctx, const pa_server_info *info, void *da
 		break;
 	case ACTION_MUTE:
 	case ACTION_UNMUTE:
-	case ACTION_MUTE_TOGGLE:
+	case ACTION_TOGGLE:
 		callback = mute_cb;
 		break;
 	default:
