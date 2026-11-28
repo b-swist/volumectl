@@ -93,13 +93,13 @@ int main(int argc, char **argv)
 	}
 
 	double vol = 0.0;
-	if (!parse_percent(argv[2], &vol)) {
+	if (parse_volume(argv[2], &vol) < 0) {
 		eprintf("invalid argument: %s\n", argv[2]);
 		return EXIT_FAILURE;
 	}
 
 	if (vol < 0 || vol > 1 || isnan(vol)) {
-		eprintf("argument must be within the range of 0 to 100: %s\n", argv[2]);
+		eprintf("argument must be within the range of 0 to 1 (0%% to 100%%): %s\n", argv[2]);
 		return EXIT_FAILURE;
 	}
 

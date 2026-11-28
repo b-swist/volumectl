@@ -29,6 +29,6 @@ typedef struct {
 	int (*mute_toggle)(void);
 } Backend;
 
-int parse_percent(const char *s, double *out);
+int parse_volume(const char *s, double *out);
 
 #endif // VOLUMECTL_COMMON_H
