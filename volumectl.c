@@ -7,7 +7,7 @@
 #include "common.h"
 #include "pulseaudio.h"
 
-typedef struct command {
+typedef struct {
 	const char *name;
 	action_t action;
 	bool needs_arg;
@@ -44,31 +44,35 @@ int main(int argc, char **argv)
 		return EXIT_FAILURE;
 	}
 
-	void *data = NULL;
-	double vol = 0.0;
-	if (cmd->needs_arg) {
-		if (argc < 3) {
-			eprintf("%s: missing argument\n", argv[0]);
-			return EXIT_FAILURE;
-		}
+	int required_args = 2 + (int)cmd->needs_arg;
 
-		if (!parse_percent(argv[2], &vol)) {
-			eprintf("%s: invalid argument: %s\n", argv[0], argv[2]);
-			return EXIT_FAILURE;
-		}
-
-		if (vol < 0 || vol > 1 || isnan(vol)) {
-			eprintf("%s: argument must be within the range of 0 to 100: %s\n", argv[0], argv[2]);
-			return EXIT_FAILURE;
-		}
-
-		data = &vol;
-	}
-
-	if (argc > 2 + cmd->needs_arg) {
+	if (argc > required_args) {
 		eprintf("%s: too many arguments provided\n", argv[0]);
 		return EXIT_FAILURE;
 	}
 
-	return pulseaudio_handle_action(cmd->action, data);
+	if (argc < required_args) {
+		eprintf("%s: missing argument\n", argv[0]);
+		return EXIT_FAILURE;
+	}
+
+	if (!cmd->needs_arg) {
+		pulseaudio_handle_action(cmd->action, NULL);
+		return EXIT_SUCCESS;
+	}
+
+	double vol = 0.0;
+	if (!parse_percent(argv[2], &vol)) {
+		eprintf("%s: invalid argument: %s\n", argv[0], argv[2]);
+		return EXIT_FAILURE;
+	}
+
+	if (vol < 0 || vol > 1 || isnan(vol)) {
+		eprintf("%s: argument must be within the range of 0 to 100: %s\n", argv[0], argv[2]);
+		return EXIT_FAILURE;
+	}
+
+	pulseaudio_handle_action(cmd->action, &vol);
+
+	return EXIT_SUCCESS;
 }
