@@ -8,9 +8,6 @@
 #include "common.h"
 #include "pulseaudio.h"
 
-#define PAD "%*s"
-#define PAD_AMOUNT(n) (n), ""
-
 typedef struct {
 	const char *name;
 	const char *help_msg;
@@ -32,18 +29,33 @@ static const command_t commands[] = {
 
 void print_help(void)
 {
-	printf("Usage:\n");
-	printf("  " PROG_NAME " command [argument]\n\n");
-
-	printf("Commands:\n");
+	size_t max_width = 0;
 	for (size_t i = 0; i < LENGTH(commands); i++) {
-		const command_t cmd = commands[i];
-		unsigned spaces = 16 - strlen(cmd.name);
-		if (cmd.needs_arg) {
-			spaces -= 3 + strlen(cmd.arg_placeholder);
-			printf("  %s [%s]" PAD "%s\n", cmd.name, cmd.arg_placeholder, PAD_AMOUNT(spaces), cmd.help_msg);
+		const command_t *cmd = &commands[i];
+		size_t width = 0;
+		if (cmd->needs_arg) {
+			width = strlen(cmd->name) + strlen(cmd->arg_placeholder) + 3;
 		} else {
-			printf("  %s" PAD "%s\n", cmd.name, PAD_AMOUNT(spaces), cmd.help_msg);
+			width = strlen(cmd->name);
+		}
+
+		if (width > max_width) {
+			max_width = width;
+		}
+	}
+
+	printf("Usage:\n"
+	       "  " PROG_NAME " command [argument]\n\n"
+	       "Commands:\n");
+
+	for (size_t i = 0; i < LENGTH(commands); i++) {
+		const command_t *cmd = &commands[i];
+		if (cmd->needs_arg) {
+			char label[max_width + 1];
+			snprintf(label, sizeof(label), "%s <%s>", cmd->name, cmd->arg_placeholder);
+			printf("  %-*s  %s\n", (int)max_width, label, cmd->help_msg);
+		} else {
+			printf("  %-*s  %s\n", (int)max_width, cmd->name, cmd->help_msg);
 		}
 	}
 	printf("\n");
