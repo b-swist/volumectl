@@ -75,9 +75,10 @@ int parse_volume(const char *s, double *out)
 	if (*end == '%') {
 		is_percent = true;
 		end++;
-		while (isspace((unsigned char)*end)) {
-			end++;
-		}
+	}
+
+	while (isspace((unsigned char)*end)) {
+		end++;
 	}
 
 	if (*end != '\0') {
