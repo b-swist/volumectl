@@ -1,3 +1,4 @@
+#include <ctype.h>
 #include <math.h>
 #include <stdbool.h>
 #include <stddef.h>
@@ -8,15 +9,15 @@
 #include "common.h"
 #include "pulseaudio.h"
 
-typedef struct {
+struct command {
 	const char *name;
 	const char *help_msg;
-	action_t action;
+	action_type action;
 	bool needs_arg;
 	const char *arg_placeholder;
-} command_t;
+};
 
-static const command_t commands[] = {
+static const struct command commands[] = {
     {"get",    "Get current volume", ACTION_GET,    false, NULL },
     {"set",    "Set new volume",     ACTION_SET,    true,  "vol"},
     {"up",     "Increase volume",    ACTION_UP,     true,  "vol"},
@@ -31,7 +32,7 @@ void print_help(void)
 {
 	size_t max_width = 0;
 	for (size_t i = 0; i < LENGTH(commands); i++) {
-		const command_t *cmd = &commands[i];
+		const struct command *cmd = &commands[i];
 		size_t width = 0;
 		if (cmd->needs_arg) {
 			width = strlen(cmd->name) + strlen(cmd->arg_placeholder) + 3;
@@ -49,7 +50,7 @@ void print_help(void)
 	       "Commands:\n");
 
 	for (size_t i = 0; i < LENGTH(commands); i++) {
-		const command_t *cmd = &commands[i];
+		const struct command *cmd = &commands[i];
 		if (cmd->needs_arg) {
 			char label[max_width + 1];
 			snprintf(label, sizeof(label), "%s <%s>", cmd->name, cmd->arg_placeholder);
@@ -61,14 +62,41 @@ void print_help(void)
 	printf("\n");
 }
 
+int parse_volume(const char *s, double *out)
+{
+	bool is_percent = false;
+	char *end;
+	double conv = strtod(s, &end);
+
+	if (end == s) {
+		return -1;
+	}
+
+	if (*end == '%') {
+		is_percent = true;
+		end++;
+		while (isspace((unsigned char)*end)) {
+			end++;
+		}
+	}
+
+	if (*end != '\0') {
+		return -1;
+	}
+
+	*out = is_percent ? conv / 100.0 : conv;
+
+	return 0;
+}
+
 int main(int argc, char **argv)
 {
 	if (argc < 2) {
-		eprintf("%s: no command provided\n", argv[0]);
+		ERR("%s: no command provided\n", argv[0]);
 		return EXIT_FAILURE;
 	}
 
-	const command_t *cmd = NULL;
+	const struct command *cmd = NULL;
 
 	for (size_t i = 0; i < LENGTH(commands); i++) {
 		if (strcmp(argv[1], commands[i].name) == 0) {
@@ -78,7 +106,7 @@ int main(int argc, char **argv)
 	}
 
 	if (cmd == NULL) {
-		eprintf("unknown command provided: %s\n", argv[1]);
+		ERR("unknown command provided: %s\n", argv[1]);
 		return EXIT_FAILURE;
 	}
 
@@ -90,12 +118,12 @@ int main(int argc, char **argv)
 	int required_args = 2 + (int)cmd->needs_arg;
 
 	if (argc > required_args) {
-		eprintf("too many arguments provided\n");
+		ERR("too many arguments provided\n");
 		return EXIT_FAILURE;
 	}
 
 	if (argc < required_args) {
-		eprintf("missing argument\n");
+		ERR("missing argument\n");
 		return EXIT_FAILURE;
 	}
 
@@ -106,12 +134,12 @@ int main(int argc, char **argv)
 
 	double vol = 0.0;
 	if (parse_volume(argv[2], &vol) < 0) {
-		eprintf("invalid argument: %s\n", argv[2]);
+		ERR("invalid argument: %s\n", argv[2]);
 		return EXIT_FAILURE;
 	}
 
 	if (vol < 0 || vol > 1 || isnan(vol)) {
-		eprintf("argument must be within the range of 0 to 1 (0%% to 100%%): %s\n", argv[2]);
+		ERR("argument must be within the range of 0 to 1 (0%% to 100%%): %s\n", argv[2]);
 		return EXIT_FAILURE;
 	}
 

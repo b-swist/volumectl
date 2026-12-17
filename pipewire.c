@@ -20,7 +20,7 @@
 #define AUDIO_SINK_CLASS "Audio/Sink"
 #define GLOBAL_SUBJECT UINT32_C(0)
 
-#define PW_ERR(...) eprintf("pipewire: " __VA_ARGS__)
+#define PW_ERR(...) ERR("pipewire: " __VA_ARGS__)
 
 struct sink_entry {
 	struct spa_list link;
@@ -47,7 +47,7 @@ struct app_data {
 	struct spa_hook sink_listener;
 	char *default_sink_name;
 
-	action_t action;
+	action_type action;
 };
 
 static int on_metadata_property(void *data, uint32_t subject, const char *key, const char *type, const char *value)
@@ -295,6 +295,6 @@ int get_volume(void)
 	return 0;
 }
 
-const Backend pipewire_backend = {
+const struct audio_backend pipewire_backend = {
     .get_volume = get_volume,
 };

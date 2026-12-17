@@ -9,7 +9,7 @@ pkg_check_modules(LIBPIPEWIRE REQUIRED IMPORTED_TARGET libpipewire-0.3)
 add_library(LIBM INTERFACE)
 target_link_libraries(LIBM INTERFACE m)
 
-add_executable(volumectl volumectl.c common.c pulseaudio.c pipewire.c)
+add_executable(volumectl volumectl.c pulseaudio.c pipewire.c)
 
 target_compile_options(volumectl PUBLIC -Wall -Wextra -Wpedantic)
 target_link_libraries(volumectl PRIVATE PkgConfig::LIBPUSE

@@ -4,10 +4,10 @@
 
 #include "common.h"
 
-#define PA_ERR(...) eprintf("pulseaudio: " __VA_ARGS__)
+#define PA_ERR(...) ERR("pulseaudio: " __VA_ARGS__)
 
 static pa_mainloop *ml = NULL;
-static action_t action = ACTION_NONE;
+static action_type action = ACTION_NONE;
 
 static void get_volume_cb(pa_context *ctx, const pa_sink_info *info, int is_last, void *data)
 {
@@ -213,7 +213,7 @@ static void context_state_cb(pa_context *ctx, void *data)
 	}
 }
 
-int pulseaudio_handle_action(action_t a, void *data)
+int pulseaudio_handle_action(action_type a, void *data)
 {
 	ml = pa_mainloop_new();
 	action = a;

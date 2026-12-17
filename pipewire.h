@@ -3,6 +3,6 @@
 
 #include "common.h"
 
-extern const Backend pipewire_backend;
+extern const struct audio_backend pipewire_backend;
 
 #endif //  PIPEWIRE_VOLUMECTL_H
