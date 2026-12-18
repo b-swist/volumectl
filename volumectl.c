@@ -9,10 +9,21 @@
 #include "common.h"
 #include "pulseaudio.h"
 
+enum action_type {
+	ACTION_GET,
+	ACTION_SET,
+	ACTION_UP,
+	ACTION_DOWN,
+	ACTION_MUTE,
+	ACTION_UNMUTE,
+	ACTION_TOGGLE,
+	ACTION_HELP
+};
+
 struct command {
 	const char *name;
 	const char *help_msg;
-	action_type action;
+	enum action_type action;
 	bool needs_arg;
 	const char *arg_placeholder;
 };
@@ -128,23 +139,45 @@ int main(int argc, char **argv)
 		return EXIT_FAILURE;
 	}
 
-	if (!cmd->needs_arg) {
-		pulseaudio_handle_action(cmd->action, NULL);
-		return EXIT_SUCCESS;
-	}
-
 	double vol = 0.0;
-	if (parse_volume(argv[2], &vol) < 0) {
-		ERR("invalid argument: %s\n", argv[2]);
-		return EXIT_FAILURE;
+	if (cmd->needs_arg) {
+		if (parse_volume(argv[2], &vol) < 0) {
+			ERR("invalid argument: %s\n", argv[2]);
+			return EXIT_FAILURE;
+		}
+
+		if (vol < 0 || vol > 1 || isnan(vol)) {
+			ERR("argument must be within the range of 0 to 1 (0%% to 100%%): %s\n", argv[2]);
+			return EXIT_FAILURE;
+		}
 	}
 
-	if (vol < 0 || vol > 1 || isnan(vol)) {
-		ERR("argument must be within the range of 0 to 1 (0%% to 100%%): %s\n", argv[2]);
-		return EXIT_FAILURE;
+	const struct audio_backend *backend = &pulseaudio_backend;
+	switch (cmd->action) {
+	case ACTION_GET:
+		backend->get_volume();
+		break;
+	case ACTION_SET:
+		backend->set_volume(vol);
+		break;
+	case ACTION_UP:
+		backend->up_volume(vol);
+		break;
+	case ACTION_DOWN:
+		backend->down_volume(vol);
+		break;
+	case ACTION_MUTE:
+		backend->mute();
+		break;
+	case ACTION_UNMUTE:
+		backend->unmute();
+		break;
+	case ACTION_TOGGLE:
+		backend->toggle();
+		break;
+	case ACTION_HELP:
+		print_help();
 	}
-
-	pulseaudio_handle_action(cmd->action, &vol);
 
 	return EXIT_SUCCESS;
 }

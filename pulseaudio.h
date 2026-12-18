@@ -2,6 +2,7 @@
 #define VOLUMECTL_PULSEAUDIO_H
 
 #include "common.h"
-int pulseaudio_handle_action(action_type act, void *data);
+
+extern const struct audio_backend pulseaudio_backend;
 
 #endif // VOLUMECTL_PULSEAUDIO_H

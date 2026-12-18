@@ -6,18 +6,7 @@
 #define PROG_NAME "volumectl"
 #define ERR(...) fprintf(stderr, PROG_NAME ": " __VA_ARGS__)
 #define LENGTH(A) (sizeof(A) / sizeof(A[0]))
-
-typedef enum {
-	ACTION_NONE,
-	ACTION_GET,
-	ACTION_SET,
-	ACTION_UP,
-	ACTION_DOWN,
-	ACTION_MUTE,
-	ACTION_UNMUTE,
-	ACTION_TOGGLE,
-	ACTION_HELP
-} action_type;
+#define UNUSED(x) ((void)x)
 
 struct audio_backend {
 	int (*get_volume)(void);
